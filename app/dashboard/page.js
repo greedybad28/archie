@@ -11,33 +11,52 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    let isMounted = true
+
     const checkUser = async () => {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) {
-        const { data: { user } } = await supabase.auth.getUser()
-        if (!user) {
-          router.push('/')
-          return
+      try {
+        const { data: { session } } = await supabase.auth.getSession()
+        if (!isMounted) return
+
+        if (session) {
+          setUser(session.user)
+          setLoading(false)
+        } else {
+          // Secondary check to be absolutely sure
+          const { data: { user } } = await supabase.auth.getUser()
+          if (!isMounted) return
+
+        if (user) {
+            setUser(user)
+            setLoading(false)
+          } else {
+            setLoading(false)
+          }
         }
-        setUser(user)
-      } else {
-        setUser(session.user)
+      } catch (err) {
+        console.error('Auth check error:', err)
+        if (isMounted) router.push('/')
       }
-      setLoading(false)
     }
 
     checkUser()
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!isMounted) return
+      
       if (!session) {
-        router.push('/')
+        // Handled via UI state
+        setLoading(false)
       } else {
         setUser(session.user)
         setLoading(false)
       }
     })
 
-    return () => subscription.unsubscribe()
+    return () => {
+      isMounted = false
+      subscription.unsubscribe()
+    }
   }, [router])
 
   if (loading) {

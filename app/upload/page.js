@@ -280,13 +280,16 @@ export default function UploadPage() {
               ) : modules.length === 0 ? (
                   <div className="text-center py-10 opacity-50 font-black uppercase">No modules found</div>
               ) : (
-                modules.map((m) => (
+                modules.map((m, index) => (
                     <button
                         key={m.id}
                         onClick={() => handleFinalUpload(m)}
-                        className="bg-accent text-accent-foreground py-6 rounded-[25px] text-xl font-black uppercase shadow-[0_10px_0_0_rgba(59,48,209,1)] dark:shadow-[0_10px_0_0_rgba(93,82,255,1)] border-t border-white/20 active:shadow-none active:translate-y-[10px] transition-all"
+                        className="bg-accent text-accent-foreground py-6 rounded-[25px] text-xl font-black uppercase shadow-[0_10px_0_0_rgba(59,48,209,1)] dark:shadow-[0_10px_0_0_rgba(93,82,255,1)] border-t border-white/20 active:shadow-none active:translate-y-[10px] transition-all w-full flex items-center px-8 gap-6"
                     >
-                        {m.name}
+                        <span className="text-3xl opacity-40">{(index + 1).toString().padStart(2, '0')}</span>
+                        <span className="text-left leading-tight text-lg">
+                            {m.name.replace(/^MODULE \d+\s*-\s*/i, '')}
+                        </span>
                     </button>
                 ))
               )}

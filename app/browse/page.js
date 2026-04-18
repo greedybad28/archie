@@ -49,24 +49,23 @@ export default function BrowsePage() {
 
       {/* Courses Grid */}
       <div className="flex-1 px-8 py-12 flex flex-col items-center">
-        {loading ? (
-          <div className="flex flex-col items-center justify-center py-20 gap-4">
-            <div className="w-10 h-10 border-4 border-secondary border-t-accent rounded-full animate-spin"></div>
-            <span className="font-black uppercase tracking-tighter text-muted">Loading...</span>
-          </div>
-        ) : (
-          <div className="w-full max-w-[400px] flex flex-col gap-8">
-            {courses.map((course) => (
-              <Link key={course.id} href={`/browse/${course.id}`} className="w-full">
+        <div className="w-full max-w-[400px] flex flex-col gap-8">
+          {loading ? (
+            <div className="flex flex-col items-center justify-center py-20 gap-4 opacity-50">
+              <div className="w-8 h-8 border-4 border-secondary border-t-accent rounded-full animate-spin"></div>
+            </div>
+          ) : (
+            courses.map((course) => (
+              <Link key={course.id} href={`/browse/${course.id}`} className="w-full transition-transform active:scale-95">
                 <button 
-                  className="w-full bg-accent text-accent-foreground py-10 rounded-[40px] text-3xl font-black uppercase shadow-[0_12px_0_0_rgba(59,48,209,1)] dark:shadow-[0_12px_0_0_rgba(93,82,255,1)] border-t-2 border-white/20 active:shadow-none active:translate-y-[12px] transition-all"
+                  className="w-full bg-accent text-accent-foreground py-10 rounded-[40px] text-3xl font-black uppercase shadow-[0_12px_0_0_rgba(59,48,209,1)] dark:shadow-[0_12px_0_0_rgba(93,82,255,1)] border-t-2 border-white/20 hover:opacity-90 transition-all"
                 >
                   {course.name}
                 </button>
               </Link>
-            ))}
-          </div>
-        )}
+            ))
+          )}
+        </div>
       </div>
 
        {/* Bottom Navigation */}

@@ -85,7 +85,7 @@ export default function ModuleSelectionPage() {
                 <p className="text-muted font-black uppercase tracking-tighter text-lg">No modules found</p>
             </div>
         ) : (
-            modules.map((mod) => (
+            modules.map((mod, index) => (
                 <Link key={mod.id} href={`/browse/${course}/${semester}/${encodeURIComponent(decodedSubject)}/${mod.id}`}>
                     <div 
                     className="relative w-full h-[160px] rounded-[30px] overflow-hidden shadow-lg active:scale-[0.98] transition-all group border-4 border-transparent hover:border-accent/40"
@@ -95,17 +95,22 @@ export default function ModuleSelectionPage() {
                         backgroundPosition: 'center'
                     }}
                     >
-                    <div className="absolute inset-0 bg-black/50 group-hover:bg-black/40 transition-colors"></div>
+                    <div className="absolute inset-0 bg-black/60 group-hover:bg-black/40 transition-colors"></div>
                     
                     <div className="absolute inset-0 p-8 flex flex-col justify-center">
-                        <div className="flex items-center gap-4">
-                        <span className="text-4xl font-black text-white/50">{mod.id}</span>
-                        <div className="flex flex-col">
-                            <h2 className="text-xl font-black text-white uppercase tracking-tighter leading-tight">
-                            {mod.name}
+                        <div className="flex items-center gap-6">
+                        <div className="flex flex-col items-center justify-center min-w-[60px]">
+                            <span className="text-4xl font-black text-white/40">
+                                {index + 1}
+                            </span>
+                            <span className="text-[10px] font-black text-white/30 uppercase tracking-tighter">MOD</span>
+                        </div>
+                        <div className="flex flex-col flex-1">
+                            <h2 className="text-xl font-black text-white uppercase tracking-tighter leading-tight drop-shadow-md">
+                            {mod.name.replace(/^MODULE \d+\s*-\s*/i, '')}
                             </h2>
-                            <p className="text-white/80 text-[10px] font-bold uppercase tracking-wide mt-1 max-w-[90%]">
-                            {mod.description}
+                            <p className="text-white/70 text-[10px] font-bold uppercase tracking-wide mt-1 max-w-[90%] line-clamp-2">
+                            {mod.description || 'No description available'}
                             </p>
                         </div>
                         </div>

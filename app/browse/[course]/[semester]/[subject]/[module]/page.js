@@ -106,7 +106,9 @@ export default function NotesDisplayPage() {
                     className="w-full bg-secondary rounded-full py-2 px-6 font-black uppercase text-sm appearance-none focus:outline-none text-foreground border border-border"
                 >
                     {modulesList.map(m => (
-                        <option key={m.id} value={m.id}>{m.name}</option>
+                        <option key={m.id} value={m.id}>
+                            {m.name.replace(/^MODULE \d+\s*-\s*/i, 'M' + (modulesList.indexOf(m) + 1) + ': ')}
+                        </option>
                     ))}
                 </select>
                 <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
@@ -138,7 +140,9 @@ export default function NotesDisplayPage() {
             </div>
         ) : filteredNotes.length === 0 ? (
             <div className="py-20 text-center bg-card rounded-[30px] border border-dashed border-border">
-                <p className="text-muted font-black uppercase tracking-tighter text-lg">No notes found for {selectedModule}</p>
+                <p className="text-muted font-black uppercase tracking-tighter text-lg">
+                    No notes found for {modulesList.find(m => m.id === selectedModule)?.name.replace(/^MODULE \d+\s*-\s*/i, '') || 'this module'}
+                </p>
                 <p className="text-xs text-muted uppercase tracking-widest mt-2">Try selecting another module</p>
             </div>
         ) : (
