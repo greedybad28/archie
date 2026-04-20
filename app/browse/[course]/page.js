@@ -1,14 +1,35 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { supabase } from '@/lib/supabase'
+import { getCardBackground } from '@/lib/utils'
 
 const semesters = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8']
 
 export default function SemesterSelectionPage() {
   const { course } = useParams()
   const router = useRouter()
+  const [checkingAuth, setCheckingAuth] = useState(true)
 
+  useEffect(() => {
+    const checkUser = async () => {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) {
+        router.push('/')
+      } else {
+        setCheckingAuth(false)
+      }
+    }
+    checkUser()
+  }, [router])
+
+  if (checkingAuth) return (
+    <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="w-10 h-10 border-4 border-secondary border-t-accent rounded-full animate-spin"></div>
+    </div>
+  )
   return (
     <div className="min-h-screen bg-background font-sans flex flex-col transition-colors duration-300">
       {/* Header */}
@@ -35,40 +56,20 @@ export default function SemesterSelectionPage() {
           {semesters.map((s) => (
             <Link key={s} href={`/browse/${course}/${s}`} className="w-full">
               <button 
-                className="w-full bg-accent text-accent-foreground py-8 rounded-[30px] text-2xl font-black uppercase shadow-[0_12px_0_0_rgba(59,48,209,1)] dark:shadow-[0_12px_0_0_rgba(93,82,255,1)] border-t-2 border-white/20 active:shadow-none active:translate-y-[12px] transition-all"
+                className="w-full bg-accent text-white py-10 rounded-[30px] text-2xl font-black uppercase shadow-[0_12px_0_0_rgba(59,48,209,1)] dark:shadow-[0_12px_0_0_rgba(93,82,255,1)] border-t-2 border-white/20 active:shadow-none active:translate-y-[12px] transition-all relative overflow-hidden"
+                style={{ 
+                  backgroundImage: `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url(${getCardBackground(s)})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center'
+                }}
               >
-                {s}
+                <span className="relative z-10">{s}</span>
               </button>
             </Link>
           ))}
         </div>
       </div>
 
-       {/* Bottom Navigation */}
-       <div className="bg-card border-t border-border flex justify-around items-center py-6 px-10">
-        <Link href="/dashboard" className="p-2">
-            <svg 
-              viewBox="0 0 24 24" 
-              className="w-10 h-10 text-foreground fill-current" 
-            >
-              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-              <polyline points="9 22 9 12 15 12 15 22" />
-            </svg>
-        </Link>
-        <Link href="/upload" className="p-2">
-            <svg 
-              viewBox="0 0 24 24" 
-              className="w-10 h-10 text-foreground fill-none stroke-[2.5] opacity-50" 
-              stroke="currentColor"
-              strokeLinecap="round" 
-              strokeLinejoin="round"
-            >
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="17 8 12 3 7 8" />
-              <line x1="12" y1="3" x2="12" y2="15" />
-            </svg>
-        </Link>
-      </div>
     </div>
   )
 }

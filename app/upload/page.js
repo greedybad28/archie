@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import { getCardBackground } from '@/lib/utils'
 
 const steps = ['file', 'course', 'semester', 'subject', 'module', 'uploading', 'success']
 const semesters = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8']
@@ -95,6 +96,7 @@ export default function UploadPage() {
                 .from('modules')
                 .select('*')
                 .eq('subject_id', subject.id)
+                .order('name')
             
             if (error) {
                 console.error(error)
@@ -188,14 +190,19 @@ export default function UploadPage() {
         {currentStep === 'file' && (
           <div
             onClick={triggerFileUpload}
-            className="w-full bg-secondary rounded-[40px] p-20 flex flex-col items-center justify-center gap-6 shadow-[0_20px_50px_rgba(0,0,0,0.1)] cursor-pointer active:scale-95 transition-all group border-4 border-transparent hover:border-accent/20"
+            className="w-full bg-secondary rounded-[40px] p-20 flex flex-col items-center justify-center gap-6 shadow-[0_20px_50px_rgba(0,0,0,0.1)] cursor-pointer active:scale-95 transition-all group border-4 border-transparent hover:border-accent/40 relative overflow-hidden"
+            style={{ 
+              backgroundImage: `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url(${getCardBackground('UPLOAD')})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center'
+            }}
           >
-            <svg viewBox="0 0 24 24" className="w-24 h-24 text-foreground stroke-[2.5] group-hover:text-accent transition-colors" fill="none" stroke="currentColor">
+            <svg viewBox="0 0 24 24" className="w-20 h-20 text-white stroke-[2.5] relative z-10" fill="none" stroke="currentColor">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="17 8 12 3 7 8" />
               <line x1="12" y1="3" x2="12" y2="15" />
             </svg>
-            <span className="text-2xl font-black tracking-tighter text-foreground uppercase text-center group-hover:text-accent transition-colors">
+            <span className="text-2xl font-black tracking-tighter text-white uppercase text-center relative z-10">
               SELECT PDF
             </span>
             <input
@@ -218,9 +225,14 @@ export default function UploadPage() {
                     <button
                         key={c.id}
                         onClick={() => { setCourse(c); setCurrentStep('semester'); }}
-                        className="bg-accent text-accent-foreground py-8 rounded-[30px] text-2xl font-black uppercase shadow-[0_12px_0_0_rgba(59,48,209,1)] dark:shadow-[0_12px_0_0_rgba(93,82,255,1)] border-t-2 border-white/20 active:shadow-none active:translate-y-[12px] transition-all"
+                        className="w-full py-10 rounded-[30px] text-3xl font-black uppercase shadow-[0_12px_0_0_rgba(59,48,209,1)] dark:shadow-[0_12px_0_0_rgba(93,82,255,1)] border-t-2 border-white/20 active:shadow-none active:translate-y-[12px] transition-all text-white relative overflow-hidden"
+                        style={{ 
+                          backgroundImage: `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url(${getCardBackground(c.name)})`,
+                          backgroundSize: 'cover',
+                          backgroundPosition: 'center'
+                        }}
                     >
-                        {c.name}
+                        <span className="relative z-10">{c.name}</span>
                     </button>
                 ))
             )}
@@ -330,24 +342,6 @@ export default function UploadPage() {
 
         {error && <p className="mt-6 text-red-600 font-bold uppercase text-xs text-center">{error}</p>}
       </div>
-
-      {/* Footer Navigation */}
-      {currentStep !== 'uploading' && currentStep !== 'success' && (
-        <div className="mt-auto flex justify-around items-center pt-8">
-          <Link href="/dashboard" className="p-2">
-            <svg viewBox="0 0 24 24" className="w-10 h-10 text-foreground fill-current opacity-50">
-              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-            </svg>
-          </Link>
-          <div className="p-2 scale-110">
-            <svg viewBox="0 0 24 24" className="w-10 h-10 text-foreground fill-none stroke-[2.5]" stroke="currentColor">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="17 8 12 3 7 8" />
-              <line x1="12" y1="3" x2="12" y2="15" />
-            </svg>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

@@ -25,8 +25,7 @@ export default function AuthPage() {
           return
         }
         if (session) {
-          // You are already logged in, you can click dashboard below
-          setCheckingAuth(false)
+          router.push('/dashboard')
         } else {
           setCheckingAuth(false)
         }

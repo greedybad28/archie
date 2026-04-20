@@ -4,11 +4,25 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import { getCardBackground } from '@/lib/utils'
 
 export default function BrowsePage() {
   const router = useRouter()
   const [courses, setCourses] = useState([])
   const [loading, setLoading] = useState(true)
+  const [checkingAuth, setCheckingAuth] = useState(true)
+
+  useEffect(() => {
+    const checkUser = async () => {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) {
+        router.push('/')
+      } else {
+        setCheckingAuth(false)
+      }
+    }
+    checkUser()
+  }, [router])
 
   useEffect(() => {
     const fetchCourses = async () => {
@@ -58,9 +72,14 @@ export default function BrowsePage() {
             courses.map((course) => (
               <Link key={course.id} href={`/browse/${course.id}`} className="w-full transition-transform active:scale-95">
                 <button 
-                  className="w-full bg-accent text-accent-foreground py-10 rounded-[40px] text-3xl font-black uppercase shadow-[0_12px_0_0_rgba(59,48,209,1)] dark:shadow-[0_12px_0_0_rgba(93,82,255,1)] border-t-2 border-white/20 hover:opacity-90 transition-all"
+                  className="w-full py-12 rounded-[40px] text-4xl font-black uppercase shadow-[0_12px_0_0_rgba(59,48,209,1)] dark:shadow-[0_12px_0_0_rgba(93,82,255,1)] border-t-2 border-white/20 hover:opacity-90 transition-all text-white relative overflow-hidden"
+                  style={{ 
+                    backgroundImage: `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url(${getCardBackground(course.name)})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center'
+                  }}
                 >
-                  {course.name}
+                  <span className="relative z-10">{course.name}</span>
                 </button>
               </Link>
             ))
@@ -68,31 +87,6 @@ export default function BrowsePage() {
         </div>
       </div>
 
-       {/* Bottom Navigation */}
-       <div className="bg-card border-t border-border flex justify-around items-center py-6 px-10">
-        <Link href="/dashboard" className="p-2">
-            <svg 
-              viewBox="0 0 24 24" 
-              className="w-10 h-10 text-foreground fill-current" 
-            >
-              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-              <polyline points="9 22 9 12 15 12 15 22" />
-            </svg>
-        </Link>
-        <Link href="/upload" className="p-2">
-            <svg 
-              viewBox="0 0 24 24" 
-              className="w-10 h-10 text-foreground fill-none stroke-[2.5] opacity-50" 
-              stroke="currentColor"
-              strokeLinecap="round" 
-              strokeLinejoin="round"
-            >
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="17 8 12 3 7 8" />
-              <line x1="12" y1="3" x2="12" y2="15" />
-            </svg>
-        </Link>
-      </div>
     </div>
   )
 }

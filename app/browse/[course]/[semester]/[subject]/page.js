@@ -4,6 +4,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import { getCardBackground } from '@/lib/utils'
 
 export default function ModuleSelectionPage() {
   const { course, semester, subject } = useParams()
@@ -11,6 +12,19 @@ export default function ModuleSelectionPage() {
   const router = useRouter()
   const [modules, setModules] = useState([])
   const [loading, setLoading] = useState(true)
+  const [checkingAuth, setCheckingAuth] = useState(true)
+
+  useEffect(() => {
+    const checkUser = async () => {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) {
+        router.push('/')
+      } else {
+        setCheckingAuth(false)
+      }
+    }
+    checkUser()
+  }, [router])
 
   useEffect(() => {
     const fetchModules = async () => {
@@ -39,7 +53,7 @@ export default function ModuleSelectionPage() {
         .from('modules')
         .select('*')
         .eq('subject_id', subjectData.id)
-        .order('id')
+        .order('name')
       
       if (error) {
         console.error('Error fetching modules:', error)
@@ -51,6 +65,12 @@ export default function ModuleSelectionPage() {
 
     fetchModules()
   }, [course, semester, decodedSubject])
+
+  if (checkingAuth) return (
+    <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="w-10 h-10 border-4 border-secondary border-t-accent rounded-full animate-spin"></div>
+    </div>
+  )
 
   return (
     <div className="min-h-screen bg-background font-sans flex flex-col transition-colors duration-300">
@@ -90,7 +110,7 @@ export default function ModuleSelectionPage() {
                     <div 
                     className="relative w-full h-[160px] rounded-[30px] overflow-hidden shadow-lg active:scale-[0.98] transition-all group border-4 border-transparent hover:border-accent/40"
                     style={{
-                        backgroundImage: `url(${mod.bg || 'https://images.unsplash.com/photo-1510070112810-d4e9a46d9e91?auto=format&fit=crop&q=80&w=400'})`,
+                        backgroundImage: `url(${getCardBackground(decodedSubject)})`,
                         backgroundSize: 'cover',
                         backgroundPosition: 'center'
                     }}
@@ -127,15 +147,6 @@ export default function ModuleSelectionPage() {
         )}
       </div>
 
-      {/* Sticky Home Button */}
-      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-card rounded-full p-4 shadow-lg border border-border">
-        <Link href="/dashboard">
-          <svg viewBox="0 0 24 24" className="w-10 h-10 text-foreground fill-current">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-            <polyline points="9 22 9 12 15 12 15 22" />
-          </svg>
-        </Link>
-      </div>
     </div>
   )
 }
